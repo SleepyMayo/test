@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ハノイの塔 - 小学生向けゲーム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .intro-section {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .intro-section h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .control-section {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .button.secondary {
+            background: #e0e7ff;
+            color: #667eea;
+        }
+
+        .button.secondary:hover {
+            background: #c7d2ff;
+        }
+
+        .disk-selector {
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .disk-selector label {
+            font-weight: bold;
+            margin-right: 10px;
+            color: #333;
+        }
+
+        .disk-selector select {
+            padding: 8px 15px;
+            border-radius: 6px;
+            border: 2px solid #667eea;
+            font-size: 1em;
+            cursor: pointer;
+        }
+
+        .game-area {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .pole-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pole-label {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .pole {
+            position: relative;
+            width: 200px;
+            height: 280px;
+            background: linear-gradient(90deg, #e8eef5 0%, #d0dce8 50%, #e8eef5 100%);
+            border-radius: 8px;
+            border: 3px solid #8fa3be;
+            display: flex;
+            flex-direction: column-reverse;
+            padding: 10px;
+            gap: 5px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            min-height: 280px;
+            overflow: hidden;
+            justify-content: flex-start;
+            align-items: center;
+        }
+
+        .disk {
+            height: 30px;
+            background: linear-gradient(180deg, #ff6b6b 0%, #ee5a52 100%);
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            cursor: grab;
+            user-select: none;
+            transition: all 0.2s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .disk:active {
+            cursor: grabbing;
+            transform: scale(1.05);
+        }
+
+        .disk.disk-1 {
+            width: 60px;
+            background: linear-gradient(180deg, #ff6b6b 0%, #ee5a52 100%);
+        }
+
+        .disk.disk-2 {
+            width: 90px;
+            background: linear-gradient(180deg, #ffa502 0%, #ff8c00 100%);
+        }
+
+        .disk.disk-3 {
+            width: 120px;
+            background: linear-gradient(180deg, #ffd60a 0%, #ffb700 100%);
+        }
+
+        .disk.disk-4 {
+            width: 150px;
+            background: linear-gradient(180deg, #51cf66 0%, #37b24d 100%);
+        }
+
+        .disk.disk-5 {
+            width: 180px;
+            background: linear-gradient(180deg, #4d96ff 0%, #065fd4 100%);
+        }
+
+        .disk.disk-6 {
+            width: 190px;
+            background: linear-gradient(180deg, #d96ef5 0%, #a855f7 100%);
+        }
+
+        .disk.dragging {
+            opacity: 0.7;
+        }
+
+        .stats-section {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .message-area {
+            text-align: center;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .info-message {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .hint-section {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .hint-section h3 {
+            color: #ff9800;
+            margin-bottom: 8px;
+        }
+
+        .rules {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .rules h3 {
+            color: #1976d2;
+            margin-bottom: 8px;
+        }
+
+        .rules ol {
+            margin-left: 20px;
+        }
+
+        .rules li {
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .game-area {
+                gap: 10px;
+            }
+
+            .pole {
+                width: 100px;
+                height: 220px;
+            }
+
+            .disk.disk-1,
+            .disk.disk-2,
+            .disk.disk-3,
+            .disk.disk-4,
+            .disk.disk-5,
+            .disk.disk-6 {
+                width: auto;
+            }
+        }
+
+        /* 花火エフェクト */
+        @keyframes fireworks-burst {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        .firework {
+            position: fixed;
+            pointer-events: none;
+            font-size: 2em;
+            animation: fireworks-burst 1s ease-out forwards;
+        }
+
+        /* 成功メッセージのアニメーション */
+        @keyframes success-pop {
+            0% {
+                transform: scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        @keyframes rainbow-pulse {
+            0% {
+                background: linear-gradient(90deg, #ff6b6b, #ffa502, #ffd60a, #51cf66, #4d96ff, #d96ef5, #ff6b6b);
+                background-size: 200% 100%;
+                background-position: 0% 0%;
+            }
+            50% {
+                background-position: 100% 0%;
+            }
+            100% {
+                background-position: 0% 0%;
+            }
+        }
+
+        .success-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .success-message-large {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 60px;
+            border-radius: 20px;
+            font-size: 2.5em;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: success-pop 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+            border: 4px solid white;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .confetti-piece {
+            animation: confetti-fall 3s ease-in forwards;
+        }
+
+        /* モード選択画面 */
+        .mode-select-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .mode-select-container h2 {
+            color: #333;
+            font-size: 2em;
+            text-align: center;
+        }
+
+        .mode-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            width: 100%;
+            margin-top: 30px;
+        }
+
+        .mode-button {
+            padding: 30px 20px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .story-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .story-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+
+        .free-button {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.3);
+        }
+
+        .free-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(245, 87, 108, 0.5);
+        }
+
+        .mode-icon {
+            font-size: 3em;
+        }
+
+        .mode-title {
+            font-size: 1.3em;
+        }
+
+        .mode-desc {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        /* キャラクターメッセージ */
+        .character-message {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            border: 3px solid #ffc107;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .character-icon {
+            font-size: 3em;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .character-text {
+            color: #333;
+            font-weight: bold;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        /* ストーリー完了画面 */
+        .story-completion-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .completion-content {
+            background: white;
+            border-radius: 20px;
+            padding: 50px 40px;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: success-pop 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        }
+
+        .character-large-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .completion-content h2 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .completion-content p {
+            color: #333;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+
+        #completionStats {
+            color: #666;
+            font-size: 0.95em;
+            margin-bottom: 30px !important;
+        }
+
+        #nextLevelButton {
+            font-size: 1.2em;
+            padding: 15px 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗼 ハノイの塔</h1>
+        <p class="subtitle">古い数学パズルをあそぼう！</p>
+
+        <div id="modeSelectScreen" style="display: none;">
+            <div class="mode-select-container">
+                <h2>モードを選ぶ</h2>
+                <div class="mode-buttons">
+                    <button class="mode-button story-button" onclick="selectMode('story')">
+                        <div class="mode-icon">📖</div>
+                        <div class="mode-title">ストーリーモード</div>
+                        <div class="mode-desc">キャラクターと一緒に修行しよう！</div>
+                    </button>
+                    <button class="mode-button free-button" onclick="selectMode('free')">
+                        <div class="mode-icon">🎮</div>
+                        <div class="mode-title">フリーモード</div>
+                        <div class="mode-desc">好きなリング数を選んで遊ぼう！</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="gameScreen" style="display: none;">
+            <div class="intro-section">
+                <h2 id="storyTitle">ハノイの塔とは？</h2>
+                <p id="storyDesc">ハノイの塔は、昔々ベトナムのハノイという都市の寺院にあったという、古い数学パズルです。3本の棒と大きさが違うリング（ディスク）があります。一番右の棒に全てのリングを移動させることがゴールです。でも、ルールがあります!</p>
+            </div>
+
+            <div id="characterMessage" class="character-message" style="display: none;">
+                <div class="character-icon"></div>
+                <div class="character-text"></div>
+            </div>
+
+            <div class="rules">
+                <h3>✏️ 遊ぶときのルール</h3>
+                <ol>
+                    <li><strong>一度に1つだけ</strong>リングを移動できます</li>
+                    <li><strong>小さいリングの上に大きいリングは置けません</strong>（すぐに落ちちゃいます！）</li>
+                    <li>全てのリングを右の棒に移動させたらクリア！</li>
+                </ol>
+            </div>
+
+            <div class="hint-section">
+                <h3>💡 ヒント</h3>
+                <p>最初は3個のリングで試してみてね。その次に4個、5個とやってみよう。多くなるほど難しくなります。一番小さいリングから始めると、うまくいくことが多いですよ！</p>
+            </div>
+
+            <div class="disk-selector">
+                <label for="diskCount">リングの数を選ぶ：</label>
+                <select id="diskCount">
+                    <option value="3">3個</option>
+                    <option value="4">4個</option>
+                    <option value="5">5個</option>
+                    <option value="6">6個（難しい！）</option>
+                </select>
+            </div>
+
+            <div class="control-section">
+                <button class="button" onclick="initGame()">ゲームをはじめる</button>
+                <button class="button secondary" onclick="resetGame()">毎回リセット</button>
+                <button class="button" onclick="autoSolve()" id="autoButton">🤖 自動で解く</button>
+                <button class="button secondary" onclick="backToModeSelect()">モード選択に戻る</button>
+            </div>
+
+            <div class="stats-section">
+                <div class="stat">
+                    <div class="stat-label">移動した回数</div>
+                    <div class="stat-value" id="moveCount">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">最小移動数</div>
+                    <div class="stat-value" id="minMoves">7</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">右の棒のリング数</div>
+                    <div class="stat-value" id="targetCount">0</div>
+                </div>
+            </div>
+
+            <div class="game-area" id="gameArea">
+                <div class="pole-container">
+                    <div class="pole-label">左</div>
+                    <div class="pole" id="pole0" ondrop="drop(event, 0)" ondragover="allowDrop(event)"></div>
+                </div>
+                <div class="pole-container">
+                    <div class="pole-label">中</div>
+                    <div class="pole" id="pole1" ondrop="drop(event, 1)" ondragover="allowDrop(event)"></div>
+                </div>
+                <div class="pole-container">
+                    <div class="pole-label">右（ゴール）</div>
+                    <div class="pole" id="pole2" ondrop="drop(event, 2)" ondragover="allowDrop(event)"></div>
+                </div>
+            </div>
+
+            <div class="message-area" id="messageArea"></div>
+        </div>
+
+        <div id="storyCompletionScreen" style="display: none;" class="story-completion-screen">
+            <div class="completion-content">
+                <div class="character-large-icon"></div>
+                <h2 id="completionTitle">レベル完了！</h2>
+                <p id="completionMessage"></p>
+                <p id="completionStats"></p>
+                <button class="button" id="nextLevelButton" onclick="nextStoryLevel()">次のレベルへ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let poles = [[], [], []];
+        let moveCount = 0;
+        let diskCount = 3;
+        let selectedDisk = null;
+        let isAutoSolving = false;
+        let moves = [];
+        let gameMode = null; // 'story' or 'free'
+        let storyLevel = 1; // 1, 2, 3 for story mode
+
+        // ストーリーモード用のデータ
+        const storyLevels = [
+            {
+                level: 1,
+                disks: 3,
+                character: '🧙',
+                title: 'レベル1：修行の始まり',
+                description: '3個のリングを動かしてマスターになろう！',
+                message: 'よくできたね！修行の第一段階をクリアした。次のレベルに進もう！'
+            },
+            {
+                level: 2,
+                disks: 4,
+                character: '🧙',
+                title: 'レベル2：難しい修行',
+                description: '4個のリングは難しいぞ。集中力が必要だ！',
+                message: 'すごい！君は修行に進化した。最後のレベルに挑戦しよう！'
+            },
+            {
+                level: 3,
+                disks: 5,
+                character: '🧙',
+                title: 'レベル3：最終試験',
+                description: '5個のリングを操る。これがハノイの達人の証！',
+                message: '完璧だ！君はハノイの達人認定だ！🏆 おめでとうございます！'
+            }
+        ];
+
+        function selectMode(mode) {
+            gameMode = mode;
+            document.getElementById('modeSelectScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+
+            if (mode === 'story') {
+                storyLevel = 1;
+                updateStoryMode();
+            } else {
+                // Free mode
+                document.getElementById('storyTitle').textContent = 'ハノイの塔とは？';
+                document.getElementById('storyDesc').textContent = 
+                    'ハノイの塔は、昔々ベトナムのハノイという都市の寺院にあったという、古い数学パズルです。3本の棒と大きさが違うリング（ディスク）があります。一番右の棒に全てのリングを移動させることがゴールです。でも、ルールがあります!';
+                document.getElementById('characterMessage').style.display = 'none';
+                document.getElementById('diskCount').value = '3';
+            }
+            initGame();
+        }
+
+        function updateStoryMode() {
+            const level = storyLevels[storyLevel - 1];
+            document.getElementById('storyTitle').textContent = level.title;
+            document.getElementById('storyDesc').textContent = level.description;
+            
+            // クリア前はメッセージを表示しない
+            document.getElementById('characterMessage').style.display = 'none';
+            
+            document.getElementById('diskCount').value = level.disks;
+            diskCount = level.disks;
+        }
+
+        function backToModeSelect() {
+            if (isAutoSolving) return;
+            document.getElementById('modeSelectScreen').style.display = 'block';
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('storyCompletionScreen').style.display = 'none';
+            gameMode = null;
+            storyLevel = 1;
+        }
+
+        function nextStoryLevel() {
+            storyLevel++;
+            if (storyLevel > 3) {
+                // ストーリー完了
+                showStoryComplete();
+            } else {
+                document.getElementById('storyCompletionScreen').style.display = 'none';
+                updateStoryMode();
+                resetGame();
+                showMessage(`レベル${storyLevel}が開始しました！`, 'info');
+            }
+        }
+
+        function showStoryComplete() {
+            document.getElementById('storyCompletionScreen').innerHTML = `
+                <div class="completion-content">
+                    <div class="character-large-icon">🏆</div>
+                    <h2>全てクリア！</h2>
+                    <p>君はハノイの塔の達人だ！修行を完了した！</p>
+                    <p style="font-size: 1em; color: #999;">総合スコア：すべてのレベルをクリア</p>
+                    <button class="button" onclick="backToModeSelect()" style="font-size: 1.2em; padding: 15px 40px;">モードを選択に戻る</button>
+                </div>
+            `;
+        }
+
+        function initGame() {
+            if (gameMode === 'free') {
+                diskCount = parseInt(document.getElementById('diskCount').value);
+            }
+            resetGame();
+            if (gameMode === 'free') {
+                showMessage(`${diskCount}個のリングでスタート！`, 'info');
+            } else if (gameMode === 'story') {
+                const level = storyLevels[storyLevel - 1];
+                showMessage(`${level.title}を始めます！`, 'info');
+            }
+        }
+
+        function resetGame() {
+            if (isAutoSolving) return;
+            poles = [[], [], []];
+            moveCount = 0;
+
+            // 左の棒に全てのディスクを積む
+            for (let i = diskCount; i >= 1; i--) {
+                poles[0].push(i);
+            }
+
+            updateDisplay();
+            const minMoves = Math.pow(2, diskCount) - 1;
+            document.getElementById('minMoves').textContent = minMoves;
+            document.getElementById('moveCount').textContent = '0';
+            document.getElementById('messageArea').innerHTML = '';
+        }
+
+        function updateDisplay() {
+            for (let poleIndex = 0; poleIndex < 3; poleIndex++) {
+                const poleElement = document.getElementById(`pole${poleIndex}`);
+                poleElement.innerHTML = '';
+                
+                poles[poleIndex].forEach((diskSize, index) => {
+                    const diskElement = document.createElement('div');
+                    diskElement.className = `disk disk-${diskSize}`;
+                    diskElement.textContent = diskSize;
+                    diskElement.draggable = true;
+                    diskElement.ondragstart = (e) => dragStart(e, poleIndex, index);
+                    diskElement.ondragend = (e) => dragEnd(e);
+                    poleElement.appendChild(diskElement);
+                });
+            }
+
+            document.getElementById('targetCount').textContent = poles[2].length;
+            document.getElementById('moveCount').textContent = moveCount;
+
+            // ゴール判定
+            if (poles[2].length === diskCount && poles[0].length === 0 && poles[1].length === 0) {
+                if (gameMode === 'story') {
+                    celebrateStorySuccess();
+                } else {
+                    celebrateSuccess();
+                }
+            }
+        }
+
+        function celebrateStorySuccess() {
+            createConfetti();
+            createFireworks();
+            showStoryCompletionScreen();
+        }
+
+        function celebrateSuccess() {
+            createConfetti();
+            createFireworks();
+            showCelebrationMessage();
+        }
+
+        function showStoryCompletionScreen() {
+            const level = storyLevels[storyLevel - 1];
+            const nextButtonText = storyLevel < 3 ? '次のレベルへ' : '全てクリア！';
+            
+            const container = document.getElementById('storyCompletionScreen');
+            container.style.display = 'flex';
+            container.innerHTML = `
+                <div class="completion-content">
+                    <div class="character-large-icon">${level.character}</div>
+                    <h2>${level.title} クリア！</h2>
+                    <p>${level.message}</p>
+                    <p id="completionStats">${moveCount}回で完成しました！</p>
+                    <button class="button" id="nextLevelButton" onclick="nextStoryLevel()" style="font-size: 1.2em; padding: 15px 40px;">${nextButtonText}</button>
+                </div>
+            `;
+        }
+
+        function dragStart(e, poleIndex, diskIndex) {
+            if (isAutoSolving) {
+                e.preventDefault();
+                return;
+            }
+            selectedDisk = { poleIndex, diskIndex };
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function dragEnd(e) {
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function allowDrop(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function drop(e, targetPoleIndex) {
+            e.preventDefault();
+
+            if (!selectedDisk || isAutoSolving) return;
+
+            const { poleIndex: sourcePoleIndex, diskIndex } = selectedDisk;
+
+            // 同じ棒へのドロップは無視
+            if (sourcePoleIndex === targetPoleIndex) {
+                selectedDisk = null;
+                return;
+            }
+
+            // 一番上のディスクでない場合は移動できない
+            if (diskIndex !== poles[sourcePoleIndex].length - 1) {
+                showMessage('❌ 一番上のリングだけ移動できます！', 'error');
+                selectedDisk = null;
+                return;
+            }
+
+            const diskSize = poles[sourcePoleIndex][diskIndex];
+            const targetTopDisk = poles[targetPoleIndex][poles[targetPoleIndex].length - 1];
+
+            // 大きなディスクを小さなディスクの上に置こうとした場合
+            if (targetTopDisk !== undefined && diskSize > targetTopDisk) {
+                showMessage('❌ 大きなリングは小さなリングの上に置けません！', 'error');
+                selectedDisk = null;
+                return;
+            }
+
+            // ディスクを移動
+            poles[sourcePoleIndex].pop();
+            poles[targetPoleIndex].push(diskSize);
+            moveCount++;
+
+            updateDisplay();
+            selectedDisk = null;
+        }
+
+        function showMessage(text, type) {
+            const messageArea = document.getElementById('messageArea');
+            messageArea.innerHTML = `<div class="${type}-message">${text}</div>`;
+            
+            // 3秒後にメッセージを消す
+            if (type !== 'success') {
+                setTimeout(() => {
+                    if (messageArea.innerHTML.includes(text)) {
+                        messageArea.innerHTML = '';
+                    }
+                }, 3000);
+            }
+        }
+
+        function calculateMoves(n, source, target, auxiliary) {
+            if (n === 1) {
+                moves.push({ from: source, to: target });
+                return;
+            }
+            calculateMoves(n - 1, source, auxiliary, target);
+            moves.push({ from: source, to: target });
+            calculateMoves(n - 1, auxiliary, target, source);
+        }
+
+        async function autoSolve() {
+            if (isAutoSolving || poles[2].length === diskCount) return;
+
+            isAutoSolving = true;
+            const autoButton = document.getElementById('autoButton');
+            autoButton.disabled = true;
+            autoButton.textContent = '🤖 解いています...';
+
+            // 移動手順を計算
+            moves = [];
+            calculateMoves(diskCount, 0, 2, 1);
+
+            showMessage('🤖 コンピュータが自動で解いています...', 'info');
+
+            // 各移動を遅延で実行
+            for (let move of moves) {
+                await new Promise(resolve => setTimeout(resolve, 400));
+
+                const disk = poles[move.from].pop();
+                poles[move.to].push(disk);
+                moveCount++;
+                updateDisplay();
+            }
+
+            showMessage(`✨ 完了！${moveCount}回で解きました！`, 'success');
+            autoButton.disabled = false;
+            autoButton.textContent = '🤖 自動で解く';
+            isAutoSolving = false;
+        }
+
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#ffa502', '#ffd60a', '#51cf66', '#4d96ff', '#d96ef5'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti confetti-piece';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-10px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                confetti.style.animation = `confetti-fall ${2 + Math.random() * 1.5}s ease-in forwards`;
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 5000);
+            }
+        }
+
+        function createFireworks() {
+            const emojis = ['🎉', '⭐', '✨', '🌟', '💫'];
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const firework = document.createElement('div');
+                    firework.className = 'firework';
+                    firework.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    firework.style.left = Math.random() * 100 + '%';
+                    firework.style.top = Math.random() * 60 + '%';
+                    
+                    const angle = (Math.PI * 2 * i) / 30;
+                    const distance = 200 + Math.random() * 100;
+                    const tx = Math.cos(angle) * distance;
+                    const ty = Math.sin(angle) * distance;
+                    firework.style.setProperty('--tx', tx + 'px');
+                    firework.style.setProperty('--ty', ty + 'px');
+                    
+                    document.body.appendChild(firework);
+                    setTimeout(() => firework.remove(), 1500);
+                }, i * 50);
+            }
+        }
+
+        function showCelebrationMessage() {
+            const container = document.createElement('div');
+            container.className = 'success-container';
+            const message = document.createElement('div');
+            message.className = 'success-message-large';
+            message.innerHTML = `🎊 完成！🎊<br><span style="font-size: 0.6em; display: block; margin-top: 20px;">${moveCount}回で完成しました！</span>`;
+            container.appendChild(message);
+            document.body.appendChild(container);
+            
+            // 3秒後にメッセージを削除
+            setTimeout(() => {
+                container.remove();
+            }, 3500);
+        }
+
+        // ゲーム開始
+        window.onload = function() {
+            document.getElementById('modeSelectScreen').style.display = 'block';
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('storyCompletionScreen').style.display = 'none';
+        };
+    </script>
+</body>
+</html>
